@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env*
+*.faiss
+faiss_db/
+.faiss-build-*/
+*.safetensors
+*.bin
+*.pt
+*.pth
+metadata.json
+config.json
+models/
