@@ -61,9 +61,9 @@ class FaissIntegrationTests(unittest.TestCase):
         class Model:
             def encode(self,docs,**kwargs):return [[1,0] if 'unity' in x else [0,1] for x in docs]
         with tempfile.TemporaryDirectory() as tmp:
-            p=Path(tmp);src=p/'source';src.mkdir();(src/'a.cs').write_text('unity');(src/'b.py').write_text('python');model=p/'model';model.mkdir();out=p/'index'
+            p=Path(tmp);src=p/'source';src.mkdir();(src/'a.cs').write_text('unity');(src/'b.py').write_text('python');model=p/'model';model.mkdir();(model/'config.json').write_text('{}');out=p/'index'
             with patch.object(core,'load_model',return_value=(Model(),'cpu')):cfg=core.build(src,out,model)
-            cfg2,meta,index=core.read_database(out);self.assertEqual(cfg,cfg2);self.assertEqual(core.search(index,meta,Model(),'unity',1)[0][1]['path'],'a.cs')
+            cfg2,meta,index=core.read_database(out);self.assertEqual(cfg,cfg2);self.assertTrue(core.verify_model_identity(cfg2,model));self.assertEqual(core.search(index,meta,Model(),'unity',1)[0][1]['path'],'a.cs')
             with self.assertRaises(FileExistsError):core.build(src,out,model)
             with patch.object(core,'load_model',return_value=(Model(),'cpu')):
                 with self.assertRaises(core.Cancelled):core.build(src,p/'cancelled',model,cancel=lambda:True)

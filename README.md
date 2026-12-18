@@ -14,23 +14,24 @@ My primary specialization is game development in Unity. I engineered this projec
 
 **Project engineering & direction:** Iron Crow · **Coding & implementation assistance:** OpenAI GPT / ChatGPT
 
-## Screenshots
+## Actual interface screenshots
 
-These are captures of the actual Tkinter application on Linux/X11. Example paths and search scores are synthetic preview data, not results of a trained model.
+![English semantic search](assets/search-en.png)
 
-| Index builder | Semantic search |
-| --- | --- |
-| ![English builder](assets/builder-en.png) | ![English search](assets/search-en.png) |
-| ![Persian builder](assets/builder-fa.png) | ![Persian search](assets/search-fa.png) |
+![English index builder](assets/builder-en.png)
+
+[Persian builder](assets/builder-fa.png) · [Persian search](assets/search-fa.png) · [Bilingual gallery](assets/SCREENSHOTS.md)
+
+Example paths and scores are synthetic preview data, not results of a live model. The publishing tool refreshes the actual Tkinter screenshots before upload.
 
 ## Features
 
-- English and Persian screens with a language switch, a right-aligned Persian layout and shared input state.
-- Scan supported programming and text extensions (including C#, Python, JavaScript, Markdown and JSON), avoiding common dependency folders and hidden files.
+- English and Persian screens with a language switch, right-aligned Persian layout and right-to-left result columns; only the language preference is saved locally, not queries or private paths.
+- Scan supported programming and text extensions (including C#, Python, JavaScript, Markdown and JSON), avoiding common dependency folders, Unity generated folders (Library, Temp, Logs, obj and UserSettings), linked paths and hidden files.
 - Overlapping 800-character chunks (100-character overlap), with relative source paths and character offsets.
 - Local Sentence Transformers models: all-MiniLM-L6-v2, all-mpnet-base-v2, and paraphrase-multilingual-MiniLM-L12-v2 are suggested options. The model files are **not** included.
 - CPU or CUDA embedding generation; Flat, IVF and HNSW FAISS indexes. Optional GPU FAISS indexing for Flat/IVF only if a compatible FAISS GPU distribution is already installed. The default dependency is CPU FAISS.
-- Background worker with queued UI updates, batch cancellation, staged output and refusal to overwrite existing indexes.
+- Background worker with queued UI updates, batch cancellation, staged output with exclusive destination creation and no overwrite. New indexes record a SHA-256 content fingerprint of visible model files; changing the selected index/model/device invalidates the previously loaded data.
 - Exact result-to-file mapping, cosine similarity from normalized squared L2 distances, and reveal-source-file action.
 
 ## Getting started (Windows)
@@ -48,7 +49,7 @@ On Linux, install the distribution's Tk package (e.g. `python3-tk`) and optional
 Obtain a trusted Sentence Transformers model folder separately (for example [multilingual MiniLM](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)). Download all required model/tokenizer files in advance; the application loads local files only and disables remote custom code. Verify the model's license. Select the model directory in the app, rather than the parent cache directory.
 
 1. Select a source folder containing files you are allowed to index. Select a **new** output directory and a local model folder. Choose Flat for exact search, IVF or HNSW for approximate search, and CPU or CUDA as appropriate. Click **Build database**.
-2. Switch to **Search index**. Select the trusted index folder and the **exact same model files** used when building (a moved copy is permitted; matching dimensions alone cannot verify model identity). Click **Load index**.
+2. Switch to **Search index**. Select the trusted index folder and the **exact same model files** used when building (a moved copy is permitted; newly built indexes compare the model content fingerprint; older format-2 indexes display a warning and remain readable, but rebuild is recommended). Click **Load index**.
 3. Enter a search query, choose 1–100 results and click Search. Double-click to reveal the source file. One file may appear multiple times because each result represents a chunk. Scores are cosine similarities in [-1, 1], not probabilities or confidence levels.
 
 Original launch names remain usable: `python FAISS-Database-Builder.py --lang fa` and `python search.py --lang en`. A language switch is available in both modes. Choose a new output folder and rebuild older databases; format 2 does not silently reinterpret legacy indexes.
@@ -59,7 +60,7 @@ Original launch names remain usable: `python FAISS-Database-Builder.py --lang fa
 python -m unittest discover -s tests -v
 ```
 
-Local packaging checks: 10 dependency-independent core tests and 3 Tkinter tests passed on X11; 2 real-FAISS integration tests were skipped because FAISS could not be installed in the build environment. The included GitHub Actions workflow is configured to run those FAISS tests with synthetic embeddings; its remote status is not yet verified. Live Sentence Transformers embedding, CUDA, Windows display and large-corpus performance have not been validated. The screenshot utility uses synthetic rows explicitly marked as preview data (`pip install pillow`, then `python capture_screenshots.py` on a desktop).
+v1.0.1 preparation checks: 18 tests passed, including 2 actual FAISS integration tests with synthetic embeddings (FAISS 1.16.1); 5 Tkinter tests were skipped because the preparation environment lacked a usable display. The Windows publisher runs all 23 tests and captures the real interface before pushing. CI is configured to test FAISS and the UI. Live Sentence Transformers embedding, CUDA, Windows display and large-corpus performance have not been validated. The screenshot utility uses synthetic rows explicitly marked as preview data (`pip install pillow`, then `python capture_screenshots.py` on a desktop).
 
 Chunking is character-based, not token-aware; model token limits may still truncate a chunk. Files larger than 2 MB and undecodable UTF-8 files are skipped. Chunk text and embeddings are held in memory during building; no scalability benchmark is claimed. Persian text entry and native dialogs depend on platform Tk bidirectional support; library error details may remain in English. Search quality depends on the embedding model, language and corpus. No online LLM, chatbot, or code-generation engine is bundled.
 
